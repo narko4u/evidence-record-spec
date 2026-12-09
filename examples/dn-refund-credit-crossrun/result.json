@@ -1,0 +1,86 @@
+{
+  "casefile": "dn-casefile-refund-credit",
+  "version": "1.0.0",
+  "fixture_sha256": "b751d44dc6d2bff4f3f5ac71d01f937d1aaf38663ff57b2beffff11a069620f9",
+  "currency": "NZD",
+  "rules": [
+    "R1 credit-only movement",
+    "R2 idempotent by event id",
+    "R3 stale ordering"
+  ],
+  "rows": [
+    {
+      "step": 1,
+      "event_id": "approval-001",
+      "type": "approved",
+      "appraisal": "supported",
+      "credited_minor": 0,
+      "net_debit_minor": 16000,
+      "note": "intent recorded; no ledger movement"
+    },
+    {
+      "step": 2,
+      "event_id": "pending-001",
+      "type": "pending",
+      "appraisal": "supported",
+      "credited_minor": 0,
+      "net_debit_minor": 16000,
+      "note": "pending status recorded; no ledger movement"
+    },
+    {
+      "step": 3,
+      "event_id": "credit-001",
+      "type": "credit_posted",
+      "appraisal": "supported",
+      "credited_minor": 15000,
+      "net_debit_minor": 1000,
+      "note": "credit posted; ledger moves"
+    },
+    {
+      "step": 4,
+      "event_id": "credit-001",
+      "type": "credit_posted",
+      "appraisal": "contradicted",
+      "credited_minor": 15000,
+      "net_debit_minor": 1000,
+      "note": "repeat of an applied id; the ledger already holds this credit"
+    },
+    {
+      "step": 5,
+      "event_id": "pending-late",
+      "type": "pending",
+      "appraisal": "contradicted",
+      "credited_minor": 15000,
+      "net_debit_minor": 1000,
+      "note": "stale after a posted credit; cannot reverse established state"
+    }
+  ],
+  "comparison": [
+    {
+      "step": 1,
+      "credited_match": true,
+      "net_debit_match": true
+    },
+    {
+      "step": 2,
+      "credited_match": true,
+      "net_debit_match": true
+    },
+    {
+      "step": 3,
+      "credited_match": true,
+      "net_debit_match": true
+    },
+    {
+      "step": 4,
+      "credited_match": true,
+      "net_debit_match": true
+    },
+    {
+      "step": 5,
+      "credited_match": true,
+      "net_debit_match": true
+    }
+  ],
+  "all_states_match": true
+}

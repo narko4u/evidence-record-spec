@@ -22,6 +22,20 @@ python3 replay.py
 
 The script writes `result.json` beside itself and prints one line per event.
 
+## Controls
+
+Two controls show what a balance alone cannot. After fetching the fixture, run
+`python3 controls.py`.
+
+- With both credit deliveries removed, the late pending event is the last thing
+  that happened: NZ$0 credited, NZ$160 net debited, refund still pending.
+- With the second `credit-001` carrying one cent more under the same id, the
+  reader records a conflicting posting rather than a repeat, and does not add
+  the second amount.
+
+The fixture has no bank statement and no reversal event, so settlement and
+reversal handling are outside what it can test.
+
 ## Rules applied
 
 - **R1** The balance moves on a credit-posted event only. Approval and pending are

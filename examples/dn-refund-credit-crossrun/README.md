@@ -10,11 +10,14 @@ sha256 `b751d44dc6d2bff4f3f5ac71d01f937d1aaf38663ff57b2beffff11a069620f9`.
 
 ## Reproduce
 
+Run from this example directory. The fixture is fetched at reproduce time and is
+not committed to the repository.
+
 ```
-mkdir work && cd work
+cd examples/dn-refund-credit-crossrun
 curl -sSLO https://decentralised.news/casefiles/refund-credit/v1/fixture.json
-sha256sum -c ../fixture.sha256
-python3 ../replay.py
+sha256sum -c fixture.sha256
+python3 replay.py
 ```
 
 The script writes `result.json` beside itself and prints one line per event.

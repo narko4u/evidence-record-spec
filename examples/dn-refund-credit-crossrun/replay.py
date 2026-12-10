@@ -37,15 +37,21 @@ def replay(fixture: dict) -> list[dict]:
     charged = fixture["chargedMinor"]
     credited = 0
     applied: set[str] = set()
+    amounts: dict[str, int] = {}
     posted = False
     rows = []
     for index, event in enumerate(fixture["events"], start=1):
         kind = event["type"]
         amount = event.get("amountMinor", 0)
         if event["id"] in applied and kind == "credit_posted":
-            appraisal, note = "contradicted", "repeat of an applied id; the ledger already holds this credit"
+            prior = amounts.get(event["id"])
+            if prior is not None and prior != amount:
+                appraisal, note = "contradicted", "same id with a different amount; conflicting posting, not a repeat"
+            else:
+                appraisal, note = "contradicted", "repeat of an applied id; the ledger already holds this credit"
         elif kind == "credit_posted":
             applied.add(event["id"])
+            amounts[event["id"]] = amount
             credited += amount
             posted = True
             appraisal, note = "supported", "credit posted; ledger moves"
